@@ -1,11 +1,14 @@
 {
   "name": "tomato",
   "version": "1.0.0",
-  "type": "commonjs",
+  "type": "module",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "worker": "tsx watch --env-file-if-exists=.env src/worker.ts",
+    "migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
