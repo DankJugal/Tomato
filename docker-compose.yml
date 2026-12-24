@@ -21,5 +21,31 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 10
+  # the whole app in containers: docker compose --profile app up -d --build
+  api:
+    build: .
+    profiles: ["app"]
+    ports:
+      - "8000:8000"
+    environment: &app-env
+      DATABASE_URL: postgres://postgres:postgres@database:5432/tomato
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret}
+      WEBHOOK_SECRET: whsec_aiopen_r2_test
+      ENABLE_EVAL: "true"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on: &app-deps
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    profiles: ["app"]
+    command: ["node", "--import", "tsx", "src/worker.ts"]
+    environment: *app-env
+    depends_on: *app-deps
+
 volumes:
   pgdata:
