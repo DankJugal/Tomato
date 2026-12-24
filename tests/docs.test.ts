@@ -17,7 +17,7 @@ describe("OpenAPI page", () => {
     const spec = (await app.inject({ method: "GET", url: "/docs/json" })).json();
     const operations = Object.entries<any>(spec.paths).flatMap(([path, methods]) =>
       Object.entries<any>(methods).map(([method, op]) => ({ name: `${method} ${path}`, op })));
-    expect(operations).toHaveLength(13);
+    expect(operations).toHaveLength(14);
     for (const { name, op } of operations) {
       expect(op.summary, name).toBeTruthy();
       const success = op.responses["200"] ?? op.responses["201"];
