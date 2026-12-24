@@ -21,7 +21,9 @@ const errors = new Map<string, number>();
 
 async function call(method: string, path: string, who?: Actor, body?: unknown, headers: Record<string, string> = {}) {
   const raw = body === undefined ? undefined : JSON.stringify(body);
+  // a dropped connection or a hung request is counted, not fatal
   const res = await fetch(BASE + path, {
+    signal: AbortSignal.timeout(30_000),
     method,
     body: raw,
     headers: {
@@ -29,7 +31,7 @@ async function call(method: string, path: string, who?: Actor, body?: unknown, h
       ...(who ? { authorization: `Bearer ${who.token}` } : {}),
       ...headers,
     },
-  });
+  }).catch(() => new Response("{}", { status: 599 })); // 599: no response from the server
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const key = `${method} ${path.replace(/[0-9a-f-]{36}/g, ":id")} ${res.status} ${json.error?.code ?? ""}`;
